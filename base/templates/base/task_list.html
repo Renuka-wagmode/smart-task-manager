@@ -1,0 +1,79 @@
+{% extends 'base/main.html' %}
+
+{% block content %}
+
+<h2>Dashboard</h2>
+
+<div class="dashboard">
+    <div class="dashboard-card total">
+        <h3>Total Tasks</h3>
+        <p>{{ total_tasks }}</p>
+    </div>
+
+    <div class="dashboard-card completed">
+        <h3>Completed</h3>
+        <p>{{ completed_tasks }}</p>
+    </div>
+
+    <div class="dashboard-card pending">
+        <h3>Pending</h3>
+        <p>{{ pending_tasks }}</p>
+    </div>
+</div>
+
+<div class="card">
+    <form method="GET" style="display:flex; gap:10px;">
+        <input type="text" name="search-area" value="{{ search_input }}" placeholder="Search task...">
+        <button class="btn btn-primary">Search</button>
+        <a class="btn btn-success" href="{% url 'task-create' %}">+ Add Task</a>
+    </form>
+</div>
+
+{% for task in tasks %}
+<div class="card">
+
+    <div class="task-title {% if task.completed %}strike{% endif %}">
+        {{ task.title }}
+    </div>
+
+    {% if task.description %}
+        <p>{{ task.description }}</p>
+    {% endif %}
+
+    <p>
+        Priority:
+        {% if task.priority == 'H' %}
+            <span style="color:#ef4444; font-weight:bold;">High</span>
+        {% elif task.priority == 'M' %}
+            <span style="color:#f59e0b; font-weight:bold;">Medium</span>
+        {% else %}
+            <span style="color:#10b981; font-weight:bold;">Low</span>
+        {% endif %}
+    </p>
+
+    {% if task.due_date %}
+        <p>Due: {{ task.due_date }}</p>
+    {% endif %}
+
+    <div style="margin-top:10px;">
+        <a class="btn btn-primary" href="{% url 'task-toggle' task.id %}">
+            {% if task.completed %}
+                Mark Incomplete
+            {% else %}
+                Mark Complete
+            {% endif %}
+        </a>
+
+        <a class="btn btn-success" href="{% url 'task-update' task.id %}">Edit</a>
+
+        <a class="btn btn-danger" href="{% url 'task-delete' task.id %}">Delete</a>
+    </div>
+
+</div>
+{% empty %}
+<div class="card">
+    <p>No tasks found.</p>
+</div>
+{% endfor %}
+
+{% endblock %}
